@@ -68,6 +68,10 @@
                     <strong>确认执行服务器 Agent 操作</strong>
                     <span>{{ message.pendingMcp.serverName || '目标服务器' }}</span>
                   </div>
+                  <div v-if="message.pendingMcp.status === 'approving' || message.pendingMcp.status === 'running'" class="inline-loading">
+                    <i></i>
+                    <span>{{ message.pendingMcp.status === 'running' ? '执行中' : '提交确认中' }}</span>
+                  </div>
                   <pre>{{ formatJson(message.pendingMcp.arguments || {}) }}</pre>
                   <div class="mcp-confirm-actions">
                     <el-button

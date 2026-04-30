@@ -767,22 +767,29 @@ button,
 }
 
 .mcp-history {
-  display: grid;
-  margin: 14px 0;
+  display: block;
+  margin: 4px 0;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.042);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.mcp-history::before {
+  display: none;
 }
 
 .mcp-history-head {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 14px 16px;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 1px 0;
   cursor: pointer;
   list-style: none;
   user-select: none;
+  white-space: nowrap;
 }
 
 .mcp-history-head::-webkit-details-marker {
@@ -791,75 +798,101 @@ button,
 
 .mcp-history-head > div {
   min-width: 0;
-  display: grid;
-  gap: 2px;
-  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
 }
 
 .mcp-history-head strong {
-  color: #cfd3ff;
-  font-size: 14px;
+  color: rgba(179, 184, 214, 0.76);
+  font-size: 12px;
   line-height: 1.3;
+  font-weight: 600;
 }
 
 .mcp-history-head small {
-  color: var(--muted);
-  font-size: 12px;
+  color: rgba(179, 184, 214, 0.48);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   word-break: break-all;
 }
 
 .mcp-history-badge {
   flex: 0 0 auto;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(94, 106, 210, 0.2);
-  color: #dfe2ff;
-  border: 1px solid rgba(94, 106, 210, 0.34);
-  font-size: 12px;
-  line-height: 1.6;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(223, 226, 255, 0.46);
+  border: 0;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 .subtask-history {
-  background: rgba(143, 240, 194, 0.045);
-  border-color: rgba(143, 240, 194, 0.18);
+  background: transparent;
+  border-color: transparent;
 }
 
 .subtask-history .mcp-history-badge {
-  background: rgba(143, 240, 194, 0.14);
-  border-color: rgba(143, 240, 194, 0.28);
-  color: #c9ffe5;
+  background: transparent;
+  border-color: transparent;
+  color: rgba(201, 255, 229, 0.46);
 }
 
 .subtask-history .mcp-history-head strong {
-  color: #c9ffe5;
+  color: rgba(179, 184, 214, 0.76);
 }
 
 .mcp-history-toggle {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
+  gap: 4px;
+  color: rgba(179, 184, 214, 0.42);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.history-loading,
+.history-state,
+.inline-loading {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(207, 211, 255, 0.56);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.history-loading i,
+.inline-loading i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(207, 211, 255, 0.18);
+  border-top-color: rgba(207, 211, 255, 0.58);
+  animation: subtleSpin 900ms linear infinite;
 }
 
 .mcp-history-toggle::before {
   content: "";
   width: 7px;
   height: 7px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
+  border-right: 1.25px solid currentColor;
+  border-bottom: 1.25px solid currentColor;
   transform: rotate(-45deg);
   transition: transform 180ms var(--ease-out);
 }
 
 .mcp-history[open] {
-  padding-bottom: 16px;
+  padding-bottom: 6px;
 }
 
 .mcp-history[open] .mcp-history-toggle {
-  color: #cfd3ff;
+  color: rgba(207, 211, 255, 0.72);
 }
 
 .mcp-history[open] .mcp-history-toggle::before {
@@ -872,34 +905,44 @@ button,
 
 .mcp-history[open] .mcp-history-toggle::after {
   content: "收起";
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .mcp-history > pre {
-  margin: 0 16px;
+  margin: 4px 0 0 18px;
 }
 
 .mcp-history-section {
   display: grid;
-  gap: 8px;
-  margin: 0 16px;
+  gap: 4px;
+  margin: 4px 0 0 18px;
 }
 
 .mcp-history-section + .mcp-history-section {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.065);
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
 }
 
 .mcp-history-section > span {
-  color: var(--muted);
+  color: rgba(179, 184, 214, 0.62);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .mcp-history-section > pre {
   margin: 0;
+}
+
+.mcp-history pre {
+  padding: 6px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(238, 240, 255, 0.78);
+  font-size: 12px;
+  box-shadow: none;
 }
 
 .mcp-confirm {
@@ -924,6 +967,11 @@ button,
   color: var(--muted);
   font-size: 12px;
   word-break: break-all;
+}
+
+.inline-loading {
+  justify-self: start;
+  color: rgba(179, 184, 214, 0.72);
 }
 
 .mcp-confirm pre,
@@ -1697,6 +1745,12 @@ button,
   46%,
   100% {
     opacity: 0.18;
+  }
+}
+
+@keyframes subtleSpin {
+  to {
+    transform: rotate(360deg);
   }
 }
 

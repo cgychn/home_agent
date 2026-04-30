@@ -227,8 +227,8 @@ function findJsonObjectEnd(text, start) {
 
 function renderSubtaskHistoryGroup(type, rawPayload, pairedType = null, pairedRawPayload = null) {
   const labels = {
-    call: { badge: "子任务", title: "Subtask 子任务分析" },
-    result: { badge: "分析结果", title: "Subtask 子任务结果" },
+    call: { badge: "子任务", title: "Subtask" },
+    result: { badge: "结果", title: "Subtask" },
   };
   const payload = parseMcpPayloadJson(rawPayload);
   const config = labels[type] || labels.result;
@@ -237,16 +237,18 @@ function renderSubtaskHistoryGroup(type, rawPayload, pairedType = null, pairedRa
   const pairedPayload = pairedRawPayload ? parseMcpPayloadJson(pairedRawPayload) : null;
   const pairedConfig = pairedPayload ? (labels[pairedType] || labels.result) : null;
   const pairedBody = pairedPayload || null;
+  const loading = !pairedConfig && type === "call" && payload.status === "running";
 
   return `
-    <details class="mcp-history subtask-history subtask-history--${type}${pairedType ? ` subtask-history--with-${pairedType}` : ""}">
+    <details class="mcp-history subtask-history subtask-history--${type}${pairedType ? ` subtask-history--with-${pairedType}` : ""}${loading ? " mcp-history--loading" : ""}">
       <summary class="mcp-history-head">
         <span class="mcp-history-badge">${pairedConfig ? `${config.badge} + ${pairedConfig.badge}` : config.badge}</span>
         <div>
           <strong>${escapeHtml(config.title)}</strong>
           ${meta ? `<small>${escapeHtml(meta)}</small>` : ""}
         </div>
-        <span class="mcp-history-toggle">展开</span>
+        ${loading ? `<span class="history-loading"><i></i>分析中</span>` : `<span class="history-state">${pairedConfig ? "已完成" : ""}</span>`}
+        <span class="mcp-history-toggle">详情</span>
       </summary>
       <div class="mcp-history-section">
         <span>${config.badge}</span>
@@ -265,9 +267,9 @@ function renderSubtaskHistoryGroup(type, rawPayload, pairedType = null, pairedRa
 function renderMcpHistoryCard(type, rawPayload, pairedType = null, pairedRawPayload = null) {
   const payload = parseMcpPayloadJson(rawPayload);
   const labels = {
-    call: { badge: "操作请求", title: "服务器 Agent 操作", body: "arguments" },
-    result: { badge: "操作结果", title: "服务器 Agent 返回结果", body: "result" },
-    rejected: { badge: "已拒绝", title: "服务器 Agent 操作未执行", body: "arguments" },
+    call: { badge: "工具", title: "MCP", body: "arguments" },
+    result: { badge: "结果", title: "MCP", body: "result" },
+    rejected: { badge: "拒绝", title: "MCP", body: "arguments" },
   };
   const config = labels[type] || labels.result;
   const meta = payload.serverName || payload.server || "";
@@ -281,7 +283,8 @@ function renderMcpHistoryCard(type, rawPayload, pairedType = null, pairedRawPayl
           <strong>${escapeHtml(config.title)}</strong>
           ${meta ? `<small>${escapeHtml(meta)}</small>` : ""}
         </div>
-        <span class="mcp-history-toggle">展开</span>
+        <span class="history-state">${type === "result" ? "已完成" : type === "rejected" ? "已拒绝" : ""}</span>
+        <span class="mcp-history-toggle">详情</span>
       </summary>
       <pre>${escapeHtml(formatJson(body))}</pre>
     </details>
@@ -290,9 +293,9 @@ function renderMcpHistoryCard(type, rawPayload, pairedType = null, pairedRawPayl
 
 function renderMcpHistoryGroup(type, rawPayload, pairedType = null, pairedRawPayload = null) {
   const labels = {
-    call: { badge: "操作请求", title: "服务器 Agent 操作" },
-    result: { badge: "操作结果", title: "服务器 Agent 返回结果" },
-    rejected: { badge: "已拒绝", title: "服务器 Agent 操作未执行" },
+    call: { badge: "工具", title: "MCP" },
+    result: { badge: "结果", title: "MCP" },
+    rejected: { badge: "拒绝", title: "MCP" },
   };
   const payload = parseMcpPayloadJson(rawPayload);
   const config = labels[type] || labels.result;
@@ -303,16 +306,18 @@ function renderMcpHistoryGroup(type, rawPayload, pairedType = null, pairedRawPay
   const pairedBody = pairedPayload
     ? (pairedType === "result" ? pairedPayload : (pairedPayload.arguments || pairedPayload))
     : null;
+  const loading = !pairedConfig && type === "call" && payload.status === "running";
 
   return `
-    <details class="mcp-history mcp-history--${type}${pairedType ? ` mcp-history--with-${pairedType}` : ""}">
+    <details class="mcp-history mcp-history--${type}${pairedType ? ` mcp-history--with-${pairedType}` : ""}${loading ? " mcp-history--loading" : ""}">
       <summary class="mcp-history-head">
         <span class="mcp-history-badge">${pairedConfig ? `${config.badge} + ${pairedConfig.badge}` : config.badge}</span>
         <div>
           <strong>${escapeHtml(config.title)}</strong>
           ${meta ? `<small>${escapeHtml(meta)}</small>` : ""}
         </div>
-        <span class="mcp-history-toggle">展开</span>
+        ${loading ? `<span class="history-loading"><i></i>执行中</span>` : `<span class="history-state">${pairedType === "result" || type === "result" ? "已完成" : pairedType === "rejected" || type === "rejected" ? "已拒绝" : ""}</span>`}
+        <span class="mcp-history-toggle">详情</span>
       </summary>
       <div class="mcp-history-section">
         <span>${config.badge}</span>
@@ -829,6 +834,13 @@ async function saveModel() {
   }
 }
 
+function formatJsonArray(value) {
+  if (!value || value.length === 0) {
+    return "[]";
+  }
+  return JSON.stringify(value);
+}
+
 function formatJson(value) {
   if (!value || Object.keys(value).length === 0) {
     return "{}";
@@ -1017,7 +1029,7 @@ function openMcpDialog(server) {
         transportType: server.transportType || "streamable_http",
         endpointUrl: server.endpointUrl || "",
         command: server.command || "",
-        argsText: formatJson(server.args || []),
+        argsText: formatJsonArray(server.args || []),
         envText: formatJson(server.env || {}),
         headersText: formatJson(server.headers || {}),
         toolsText: formatJson(server.tools || []),
@@ -1243,8 +1255,9 @@ async function appendMcpCall(message, payload) {
     reactiveMessage.pendingMcp.status = "running";
     return;
   }
+  payloadJSON.status = "running";
   const callPayload = stringifyMcpPayload(payloadJSON);
-  reactiveMessage.content = `${reactiveMessage.content || ""}\n\n<MCP_CALL>${callPayload}</MCP_CALL>\n\n正在执行低风险服务器 Agent 操作。`;
+  reactiveMessage.content = `${reactiveMessage.content || ""}\n\n<MCP_CALL>${callPayload}</MCP_CALL>\n\n`;
   reactiveMessage.html = renderAssistantContent(reactiveMessage.content);
   await nextTick();
   chatView.value?.scrollToBottom();
@@ -1301,12 +1314,14 @@ async function appendMcpRejected(message, payload) {
 }
 
 async function appendSubtaskCall(message, payload) {
-  const callPayload = stringifyMcpPayload(payload);
+  const payloadJSON = typeof payload === "string" ? parseMcpPayloadJson(payload) : (payload || {});
+  payloadJSON.status = "running";
+  const callPayload = stringifyMcpPayload(payloadJSON);
   const reactiveMessage = messages.value.find((item) => item.id === message.id);
   if (!reactiveMessage) {
     return;
   }
-  reactiveMessage.content = `${reactiveMessage.content || ""}\n\n<SUBTASK_CALL>${callPayload}</SUBTASK_CALL>\n\n正在执行 Subtask 子任务分析。`;
+  reactiveMessage.content = `${reactiveMessage.content || ""}\n\n<SUBTASK_CALL>${callPayload}</SUBTASK_CALL>\n\n`;
   reactiveMessage.html = renderAssistantContent(reactiveMessage.content);
   await nextTick();
   chatView.value?.scrollToBottom();
@@ -1314,7 +1329,6 @@ async function appendSubtaskCall(message, payload) {
 
 async function appendSubtaskResult(message, payload) {
   const resultPayload = stringifyMcpPayload(payload);
-  console.log(resultPayload)
   await appendToMessage(message, `\n\nSUBTASK_RESULT: ${resultPayload}\n\n`);
 }
 
@@ -1386,7 +1400,6 @@ function chatStreamHandlers(assistantMessage) {
       updateMessageTitle(assistantMessage, "Home Agent · 子任务分析中");
     },
     onSubtaskResult: async (payload) => {
-      console.log(payload)
       await appendSubtaskResult(assistantMessage, payload);
       updateMessageTitle(assistantMessage, "Home Agent · 子任务结果已返回");
     },
@@ -1588,7 +1601,6 @@ function createSseParser(handlers) {
       }
     } else if (eventName === "subtask_result") {
       try {
-        console.log(data)
         handlers.onSubtaskResult?.(JSON.parse(data));
       } catch {
         handlers.onSubtaskResult?.(data);
