@@ -7,6 +7,8 @@ import com.homeagent.backend.dto.McpToolCallRequest;
 import com.homeagent.backend.dto.SaveMcpServerRequest;
 import com.homeagent.backend.model.McpServerConfig;
 import com.homeagent.backend.repository.McpServerRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +35,7 @@ public class McpService {
     public static final String SYNC_STATUS_SUCCESS = "SUCCESS";
     public static final String SYNC_STATUS_FAILED = "FAILED";
     public static final String SYNC_STATUS_PENDING = "PENDING";
+    private static final Logger log = LoggerFactory.getLogger(McpService.class);
 
     private final McpServerRepository mcpServerRepository;
 
@@ -265,14 +268,15 @@ public class McpService {
             }
             Map<String, Object> body = new LinkedHashMap<String, Object>();
             body.put("jsonrpc", "2.0");
-            body.put("id", UUID.randomUUID().toString());
+            String requestId = UUID.randomUUID().toString();
+            body.put("id", requestId);
             body.put("method", method);
             body.put("params", params);
 
             HttpURLConnection connection = openConnection(config);
             writeJson(connection, body);
             ensureSuccess(connection);
-            JSONObject response = readJsonObject(connection);
+            JSONObject response = readJsonObject(connection, requestId);
             Object error = response.get("error");
             if (error != null) {
                 throw new IllegalStateException("MCP 调用失败: " + JSON.toJSONString(error));
@@ -502,9 +506,66 @@ public class McpService {
         }
     }
 
-    private JSONObject readJsonObject(HttpURLConnection connection) throws IOException {
+    private JSONObject readJsonObject(HttpURLConnection connection, String requestId) throws IOException {
         String body = readBody(connection.getInputStream());
-        return JSON.parseObject(body);
+        log.debug("MCP response body: {}", body);
+        return parseJsonRpcResponseBody(body, requestId);
+    }
+
+    static JSONObject parseJsonRpcResponseBody(String body, String requestId) throws IOException {
+        if (isBlankStatic(body)) {
+            throw new IOException("MCP 服务返回空响应");
+        }
+        String trimmed = body.trim();
+        if (trimmed.startsWith("{")) {
+            return JSON.parseObject(trimmed);
+        }
+
+        List<SseEvent> events = parseSseEvents(body);
+        for (SseEvent event : events) {
+            if (isBlankStatic(event.data)) {
+                continue;
+            }
+            String data = event.data.trim();
+            if (!data.startsWith("{")) {
+                continue;
+            }
+            JSONObject response = JSON.parseObject(data);
+            Object id = response.get("id");
+            if ((isBlankStatic(requestId) && id == null) || (!isBlankStatic(requestId) && requestId.equals(String.valueOf(id)))) {
+                return response;
+            }
+        }
+        throw new IOException("未从 MCP Streamable HTTP 响应中读取到匹配的 JSON-RPC 响应");
+    }
+
+    private static List<SseEvent> parseSseEvents(String body) {
+        List<SseEvent> events = new ArrayList<SseEvent>();
+        String eventName = "message";
+        StringBuilder data = new StringBuilder();
+        String[] lines = body.split("\\r?\\n");
+        for (String line : lines) {
+            if (line.length() == 0) {
+                if (data.length() > 0) {
+                    events.add(new SseEvent(eventName, data.toString()));
+                    data.setLength(0);
+                    eventName = "message";
+                }
+                continue;
+            }
+            if (line.startsWith("event:")) {
+                eventName = line.substring("event:".length()).trim();
+            } else if (line.startsWith("data:")) {
+                if (data.length() > 0) {
+                    data.append('\n');
+                }
+                data.append(line.substring("data:".length()).trim());
+            }
+        }
+        if (data.length() > 0) {
+            events.add(new SseEvent(eventName, data.toString()));
+        }
+        return events;
     }
 
     private String readBody(java.io.InputStream inputStream) throws IOException {
@@ -516,6 +577,9 @@ public class McpService {
             StringBuilder body = new StringBuilder();
             String line;
             while ((line = reader.readLine()) != null) {
+                if (body.length() > 0) {
+                    body.append('\n');
+                }
                 body.append(line);
             }
             return body.toString();
@@ -573,6 +637,10 @@ public class McpService {
     }
 
     private boolean isBlank(String value) {
+        return isBlankStatic(value);
+    }
+
+    private static boolean isBlankStatic(String value) {
         return value == null || value.trim().isEmpty();
     }
 

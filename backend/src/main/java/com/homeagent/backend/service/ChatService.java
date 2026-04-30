@@ -227,7 +227,7 @@ public class ChatService {
                         startMatchMcpCall.set(true);
                         String left = token.substring(0, token.indexOf("<"));
                         String right = token.substring(token.indexOf("<"));
-                        logger.info("left: " + left + " right: " + right + " token: " + token);
+//                        logger.info("left: " + left + " right: " + right + " token: " + token);
                         if (!left.isEmpty()) {
                             sendToken(emitter, left);
                         }
