@@ -1,0 +1,4 @@
+interface:
+  display_name: "命令规划"
+  short_description: "把自然语言运维目标拆成低风险命令计划"
+  default_prompt: "使用命令规划 skill，把我的运维目标拆成可执行命令计划。"

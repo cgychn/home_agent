@@ -1,0 +1,15 @@
+mysql:
+- version: 8.0
+- host: localhost
+- port: 3306
+- user: root
+- password: 123456
+
+python runtime（conda）:
+- version: 3.10
+- conda env name: python3.10
+- bin path: D:\anaconda_env\python3.10\python.exe
+
+java:
+- version： 1.8.0_202
+- bin path: D:\Program Files\Java\jdk1.8.0_202\bin
