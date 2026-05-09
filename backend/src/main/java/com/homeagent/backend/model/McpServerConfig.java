@@ -14,6 +14,7 @@ public class McpServerConfig {
     private String code;
     private McpTransportType transportType;
     private String endpointUrl;
+    private String authToken;
     private String command;
     private List<String> args = new ArrayList<String>();
     private Map<String, String> env = new LinkedHashMap<String, String>();
@@ -65,6 +66,14 @@ public class McpServerConfig {
 
     public void setEndpointUrl(String endpointUrl) {
         this.endpointUrl = endpointUrl;
+    }
+
+    public String getAuthToken() {
+        return authToken;
+    }
+
+    public void setAuthToken(String authToken) {
+        this.authToken = authToken;
     }
 
     public String getCommand() {

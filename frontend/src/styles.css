@@ -1541,6 +1541,127 @@ button,
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
+.el-message {
+  --el-message-bg-color: rgba(8, 8, 10, 0.92);
+  --el-message-border-color: var(--line);
+  --el-message-padding: 13px 16px;
+  top: 22px !important;
+  min-width: 280px;
+  max-width: min(520px, calc(100vw - 32px));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background:
+    radial-gradient(260px 90px at 18% 0%, rgba(255, 255, 255, 0.13), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.092), rgba(255, 255, 255, 0.035)),
+    rgba(8, 8, 10, 0.94);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.045),
+    0 20px 56px rgba(0, 0, 0, 0.48),
+    0 0 70px rgba(94, 106, 210, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(22px) saturate(138%);
+  overflow: hidden;
+}
+
+.el-message::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--message-accent, var(--accent));
+  box-shadow: 0 0 22px var(--message-glow, rgba(94, 106, 210, 0.34));
+}
+
+.el-message::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(220px 90px at 0% 50%, var(--message-wash, rgba(94, 106, 210, 0.12)), transparent 68%);
+}
+
+.el-message .el-message__icon,
+.el-message .el-message__content,
+.el-message .el-message__closeBtn {
+  position: relative;
+  z-index: 1;
+}
+
+.el-message .el-message__icon {
+  margin-right: 10px;
+  font-size: 18px;
+  filter: drop-shadow(0 0 15px var(--message-glow, rgba(94, 106, 210, 0.28)));
+}
+
+.el-message .el-message__content {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.48;
+  letter-spacing: 0;
+}
+
+.el-message .el-message__closeBtn {
+  right: 10px;
+  color: var(--muted);
+  transition:
+    color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.el-message .el-message__closeBtn:hover {
+  color: var(--text);
+  transform: scale(1.06);
+}
+
+.el-message--success {
+  --message-accent: var(--success);
+  --message-glow: rgba(66, 211, 146, 0.34);
+  --message-wash: rgba(66, 211, 146, 0.12);
+}
+
+.el-message--warning {
+  --message-accent: var(--warning);
+  --message-glow: rgba(248, 197, 85, 0.34);
+  --message-wash: rgba(248, 197, 85, 0.12);
+}
+
+.el-message--error {
+  --message-accent: var(--danger);
+  --message-glow: rgba(255, 107, 107, 0.34);
+  --message-wash: rgba(255, 107, 107, 0.12);
+}
+
+.el-message--info {
+  --message-accent: var(--accent);
+  --message-glow: rgba(94, 106, 210, 0.36);
+  --message-wash: rgba(94, 106, 210, 0.12);
+}
+
+.el-message--success .el-message__icon {
+  color: #8ff0c2;
+}
+
+.el-message--warning .el-message__icon {
+  color: #ffe0a0;
+}
+
+.el-message--error .el-message__icon {
+  color: #ffaaa8;
+}
+
+.el-message--info .el-message__icon {
+  color: #cfd3ff;
+}
+
+.el-message-fade-enter-active {
+  animation: messageToastIn 320ms var(--ease-out);
+}
+
+.el-message-fade-leave-active {
+  animation: messageToastOut 220ms ease-in forwards;
+}
+
 .el-dialog {
   border-radius: 18px;
   background:
@@ -1734,6 +1855,28 @@ button,
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes messageToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes messageToastOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.985);
   }
 }
 

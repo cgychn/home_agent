@@ -50,6 +50,9 @@
         <el-form-item label="Host" required>
           <el-input v-model="serverForm.host" placeholder="192.168.1.10 / example.com" />
         </el-form-item>
+        <el-form-item label="Agent Service Token（可选）">
+          <el-input v-model="serverForm.agentServiceAuthToken" type="password" show-password placeholder="用于访问该服务器的 http://host:8000/sse" />
+        </el-form-item>
         <!-- <div class="form-row">
           <el-form-item label="SSH 端口">
             <el-input-number v-model="serverForm.sshPort" :min="1" :max="65535" controls-position="right" />
@@ -85,7 +88,7 @@ const agentServiceTagType = props.ctx.agentServiceTagType;
 const agentServiceStatusText = props.ctx.agentServiceStatusText;
 
 function openServerDialog() {
-  Object.assign(serverForm.value, { name: "", host: "", sshPort: 22, sshUser: "root" });
+  Object.assign(serverForm.value, { name: "", host: "", agentServiceAuthToken: "", sshPort: 22, sshUser: "root" });
   serverTagsText.value = "";
   serverDialogVisible.value = true;
 }

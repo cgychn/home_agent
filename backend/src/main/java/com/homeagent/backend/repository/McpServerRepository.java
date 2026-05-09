@@ -32,8 +32,8 @@ public class McpServerRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
-                    "insert into mcp_server_config(name, code, transport_type, endpoint_url, command, args, env, headers, tools, enabled, visible, source_type, source_server_id, last_sync_status, last_sync_error, remark) " +
-                            "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "insert into mcp_server_config(name, code, transport_type, endpoint_url, auth_token, command, args, env, headers, tools, enabled, visible, source_type, source_server_id, last_sync_status, last_sync_error, remark) " +
+                            "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     Statement.RETURN_GENERATED_KEYS);
             bindSaveParams(ps, config);
             return ps;
@@ -44,11 +44,11 @@ public class McpServerRepository {
     public void update(Long id, McpServerConfig config) {
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
-                    "update mcp_server_config set name = ?, code = ?, transport_type = ?, endpoint_url = ?, command = ?, " +
+                    "update mcp_server_config set name = ?, code = ?, transport_type = ?, endpoint_url = ?, auth_token = ?, command = ?, " +
                             "args = ?, env = ?, headers = ?, tools = ?, enabled = ?, visible = ?, source_type = ?, source_server_id = ?, " +
                             "last_sync_status = ?, last_sync_error = ?, remark = ? where id = ?");
             bindSaveParams(ps, config);
-            ps.setLong(17, id);
+            ps.setLong(18, id);
             return ps;
         });
     }
@@ -103,26 +103,27 @@ public class McpServerRepository {
         ps.setString(2, config.getCode());
         ps.setString(3, config.getTransportType().name());
         ps.setString(4, config.getEndpointUrl());
-        ps.setString(5, config.getCommand());
-        ps.setString(6, JSON.toJSONString(config.getArgs() == null ? new ArrayList<String>() : config.getArgs()));
-        ps.setString(7, JSON.toJSONString(config.getEnv() == null ? new LinkedHashMap<String, String>() : config.getEnv()));
-        ps.setString(8, JSON.toJSONString(config.getHeaders() == null ? new LinkedHashMap<String, String>() : config.getHeaders()));
-        ps.setString(9, JSON.toJSONString(config.getTools() == null ? new ArrayList<Map<String, Object>>() : config.getTools()));
-        ps.setBoolean(10, config.isEnabled());
-        ps.setBoolean(11, config.isVisible());
-        ps.setString(12, config.getSourceType());
+        ps.setString(5, config.getAuthToken());
+        ps.setString(6, config.getCommand());
+        ps.setString(7, JSON.toJSONString(config.getArgs() == null ? new ArrayList<String>() : config.getArgs()));
+        ps.setString(8, JSON.toJSONString(config.getEnv() == null ? new LinkedHashMap<String, String>() : config.getEnv()));
+        ps.setString(9, JSON.toJSONString(config.getHeaders() == null ? new LinkedHashMap<String, String>() : config.getHeaders()));
+        ps.setString(10, JSON.toJSONString(config.getTools() == null ? new ArrayList<Map<String, Object>>() : config.getTools()));
+        ps.setBoolean(11, config.isEnabled());
+        ps.setBoolean(12, config.isVisible());
+        ps.setString(13, config.getSourceType());
         if (config.getSourceServerId() == null) {
-            ps.setNull(13, Types.BIGINT);
+            ps.setNull(14, Types.BIGINT);
         } else {
-            ps.setLong(13, config.getSourceServerId());
+            ps.setLong(14, config.getSourceServerId());
         }
-        ps.setString(14, config.getLastSyncStatus());
-        ps.setString(15, config.getLastSyncError());
-        ps.setString(16, config.getRemark());
+        ps.setString(15, config.getLastSyncStatus());
+        ps.setString(16, config.getLastSyncError());
+        ps.setString(17, config.getRemark());
     }
 
     private String baseSelect() {
-        return "select id, name, code, transport_type, endpoint_url, command, args, env, headers, tools, enabled, visible, source_type, source_server_id, last_sync_status, last_sync_error, remark from mcp_server_config";
+        return "select id, name, code, transport_type, endpoint_url, auth_token, command, args, env, headers, tools, enabled, visible, source_type, source_server_id, last_sync_status, last_sync_error, remark from mcp_server_config";
     }
 
     private static List<String> readStringList(String json) {
@@ -158,6 +159,7 @@ public class McpServerRepository {
             config.setCode(rs.getString("code"));
             config.setTransportType(McpTransportType.valueOf(rs.getString("transport_type")));
             config.setEndpointUrl(rs.getString("endpoint_url"));
+            config.setAuthToken(rs.getString("auth_token"));
             config.setCommand(rs.getString("command"));
             config.setArgs(readStringList(rs.getString("args")));
             config.setEnv(readStringMap(rs.getString("env")));

@@ -440,6 +440,7 @@ function blankMcpForm() {
     code: "",
     transportType: "streamable_http",
     endpointUrl: "",
+    authToken: "",
     command: "",
     argsText: "[]",
     envText: "{}",
@@ -491,6 +492,7 @@ const chatView = ref(null);
 const serverForm = reactive({
   name: "",
   host: "",
+  agentServiceAuthToken: "",
   sshPort: 22,
   sshUser: "root",
 });
@@ -1028,6 +1030,7 @@ function openMcpDialog(server) {
         code: server.code || "",
         transportType: server.transportType || "streamable_http",
         endpointUrl: server.endpointUrl || "",
+        authToken: server.authToken || "",
         command: server.command || "",
         argsText: formatJsonArray(server.args || []),
         envText: formatJson(server.env || {}),
@@ -1064,6 +1067,7 @@ async function saveMcp() {
     code: form.code,
     transportType: form.transportType,
     endpointUrl: form.endpointUrl,
+    authToken: form.authToken,
     command: form.command,
     args,
     env,
@@ -1150,7 +1154,7 @@ async function createServer() {
       body: JSON.stringify(payload),
     });
     ElMessage.success("服务器已新增");
-    Object.assign(serverForm, { name: "", host: "", sshPort: 22, sshUser: "root" });
+    Object.assign(serverForm, { name: "", host: "", agentServiceAuthToken: "", sshPort: 22, sshUser: "root" });
     serverTagsText.value = "";
     await refreshServers();
     return true;

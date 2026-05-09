@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS server_info (
   ssh_port INT NOT NULL,
   ssh_user VARCHAR(100) NOT NULL,
   auth_type VARCHAR(50) NOT NULL,
+  agent_service_auth_token VARCHAR(1000) NULL,
   tags JSON NULL,
   remark VARCHAR(500) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

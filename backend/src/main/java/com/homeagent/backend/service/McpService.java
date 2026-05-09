@@ -141,6 +141,11 @@ public class McpService {
 
     @Transactional
     public McpServerConfig syncAgentServiceForServer(Long serverId, String serverName, String host) {
+        return syncAgentServiceForServer(serverId, serverName, host, null);
+    }
+
+    @Transactional
+    public McpServerConfig syncAgentServiceForServer(Long serverId, String serverName, String host, String authToken) {
         McpServerConfig config = mcpServerRepository.findBySource(SOURCE_TYPE_AGENT_SERVICE, serverId);
         if (config == null) {
             config = new McpServerConfig();
@@ -150,6 +155,7 @@ public class McpService {
         config.setCode("server_" + serverId + "_agent_service");
         config.setTransportType(McpTransportType.SSE);
         config.setEndpointUrl("http://" + host + ":8000/sse");
+        config.setAuthToken(trimToNull(authToken));
         config.setCommand(null);
         config.setArgs(new ArrayList<String>());
         config.setEnv(new LinkedHashMap<String, String>());
@@ -487,6 +493,9 @@ public class McpService {
                 }
             }
         }
+        if (!isBlank(config.getAuthToken())) {
+            connection.setRequestProperty("Authorization", "Bearer " + config.getAuthToken().trim());
+        }
     }
 
     private void writeJson(HttpURLConnection connection, Object body) throws IOException {
@@ -594,6 +603,7 @@ public class McpService {
         config.setCode(request.getCode());
         config.setTransportType(request.getTransportType());
         config.setEndpointUrl(request.getEndpointUrl());
+        config.setAuthToken(trimToNull(request.getAuthToken()));
         config.setCommand(request.getCommand());
         config.setArgs(request.getArgs());
         config.setEnv(request.getEnv());
@@ -611,6 +621,7 @@ public class McpService {
         request.setCode(config.getCode());
         request.setTransportType(config.getTransportType());
         request.setEndpointUrl(config.getEndpointUrl());
+        request.setAuthToken(config.getAuthToken());
         request.setCommand(config.getCommand());
         request.setArgs(config.getArgs());
         request.setEnv(config.getEnv());
@@ -646,6 +657,10 @@ public class McpService {
 
     private String defaultIfBlank(String value, String defaultValue) {
         return isBlank(value) ? defaultValue : value;
+    }
+
+    private String trimToNull(String value) {
+        return isBlank(value) ? null : value.trim();
     }
 
     private String truncate(String value, int maxLength) {

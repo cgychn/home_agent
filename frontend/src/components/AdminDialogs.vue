@@ -73,6 +73,9 @@
     <el-form-item label="Endpoint URL">
       <el-input v-model="mcpDialog.form.endpointUrl" placeholder="http://localhost:8000/mcp" />
     </el-form-item>
+    <el-form-item label="Bearer Token（可选）">
+      <el-input v-model="mcpDialog.form.authToken" type="password" show-password placeholder="用于 SSE / HTTP Authorization: Bearer ..." />
+    </el-form-item>
     <el-form-item label="STDIO Command">
       <el-input v-model="mcpDialog.form.command" placeholder="D:\\anaconda_env\\python3.10\\python.exe" />
     </el-form-item>
@@ -81,7 +84,7 @@
     </el-form-item>
     <div class="form-row">
       <el-form-item label="Headers JSON">
-        <el-input v-model="mcpDialog.form.headersText" class="json-input" type="textarea" :autosize="{ minRows: 4, maxRows: 8 }" placeholder='{"Authorization":"Bearer token"}' spellcheck="false" />
+        <el-input v-model="mcpDialog.form.headersText" class="json-input" type="textarea" :autosize="{ minRows: 4, maxRows: 8 }" placeholder='{"X-Custom-Header":"value"}' spellcheck="false" />
       </el-form-item>
       <el-form-item label="Env JSON">
         <el-input v-model="mcpDialog.form.envText" class="json-input" type="textarea" :autosize="{ minRows: 4, maxRows: 8 }" placeholder='{"PYTHONPATH":"D:\\projects\\home_agent\\agent-service"}' spellcheck="false" />

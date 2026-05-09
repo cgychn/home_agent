@@ -1,10 +1,14 @@
 import os
+import shlex
 import subprocess
 from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 
 from app.mcp_tools.base import McpTool, McpToolCallResult
+
+ALLOWED_COMMANDS_ENV = "MCP_SHELL_ALLOWED_COMMANDS"
+ALLOWED_CWD_ROOT_ENV = "MCP_SHELL_ALLOWED_CWD_ROOT"
 
 
 class ShellToolArguments(BaseModel):
@@ -29,18 +33,26 @@ class ShellTool(McpTool):
                 errorout=f"参数校验失败: {exc.errors()}",
             )
 
-        cwd = args.cwd or os.getcwd()
+        command_parts, command_error = self._validate_command(args.command)
+        if command_error:
+            return McpToolCallResult(return_value=-1, errorout=command_error)
+
+        cwd = os.path.abspath(args.cwd or os.getcwd())
         if not os.path.isdir(cwd):
             return McpToolCallResult(
                 return_value=-1,
                 errorout=f"工作目录不存在: {cwd}",
             )
 
+        cwd_error = self._validate_cwd(cwd)
+        if cwd_error:
+            return McpToolCallResult(return_value=-1, errorout=cwd_error)
+
         try:
             completed = subprocess.run(
-                args.command,
+                command_parts or args.command,
                 cwd=cwd,
-                shell=True,
+                shell=command_parts is None,
                 text=True,
                 capture_output=True,
                 timeout=args.timeout_seconds,
@@ -64,3 +76,42 @@ class ShellTool(McpTool):
         if len(value) <= max_chars:
             return value
         return value[:max_chars] + "\n...[truncated]"
+
+    @staticmethod
+    def _validate_command(command: str) -> tuple[list[str] | None, str | None]:
+        allowed_commands = [
+            item.strip()
+            for item in os.getenv(ALLOWED_COMMANDS_ENV, "").split(",")
+            if item.strip()
+        ]
+        if not allowed_commands:
+            return None, None
+
+        try:
+            command_parts = shlex.split(command, posix=False)
+        except ValueError as exc:
+            return None, f"命令解析失败: {exc}"
+
+        if not command_parts:
+            return None, "命令不能为空"
+
+        executable = command_parts[0].lower()
+        if executable in {item.lower() for item in allowed_commands}:
+            return command_parts, None
+
+        return None, f"命令不在白名单中: {executable}"
+
+    @staticmethod
+    def _validate_cwd(cwd: str) -> str | None:
+        allowed_root = os.getenv(ALLOWED_CWD_ROOT_ENV)
+        if not allowed_root:
+            return None
+
+        root = os.path.abspath(allowed_root)
+        try:
+            if os.path.commonpath([root, cwd]) == root:
+                return None
+        except ValueError:
+            pass
+
+        return f"工作目录不在允许范围内: {cwd}"

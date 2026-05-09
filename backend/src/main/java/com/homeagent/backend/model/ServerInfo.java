@@ -11,6 +11,7 @@ public class ServerInfo {
     private Integer sshPort;
     private String sshUser;
     private String authType;
+    private String agentServiceAuthToken;
     private List<String> tags = new ArrayList<String>();
     private String remark;
     private String agentServiceStatus;
@@ -63,6 +64,14 @@ public class ServerInfo {
 
     public void setAuthType(String authType) {
         this.authType = authType;
+    }
+
+    public String getAgentServiceAuthToken() {
+        return agentServiceAuthToken;
+    }
+
+    public void setAgentServiceAuthToken(String agentServiceAuthToken) {
+        this.agentServiceAuthToken = agentServiceAuthToken;
     }
 
     public List<String> getTags() {

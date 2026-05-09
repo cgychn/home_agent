@@ -28,15 +28,16 @@ public class ServerRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
-                    "insert into server_info(name, host, ssh_port, ssh_user, auth_type, tags, remark) values (?, ?, ?, ?, ?, ?, ?)",
+                    "insert into server_info(name, host, ssh_port, ssh_user, auth_type, agent_service_auth_token, tags, remark) values (?, ?, ?, ?, ?, ?, ?, ?)",
                     Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, serverInfo.getName());
             ps.setString(2, serverInfo.getHost());
             ps.setInt(3, serverInfo.getSshPort());
             ps.setString(4, serverInfo.getSshUser());
             ps.setString(5, serverInfo.getAuthType());
-            ps.setString(6, writeTags(serverInfo.getTags()));
-            ps.setString(7, serverInfo.getRemark());
+            ps.setString(6, serverInfo.getAgentServiceAuthToken());
+            ps.setString(7, writeTags(serverInfo.getTags()));
+            ps.setString(8, serverInfo.getRemark());
             return ps;
         }, keyHolder);
         return keyHolder.getKey().longValue();
@@ -44,13 +45,13 @@ public class ServerRepository {
 
     public List<ServerInfo> findAll() {
         return jdbcTemplate.query(
-                "select id, name, host, ssh_port, ssh_user, auth_type, tags, remark from server_info order by id",
+                "select id, name, host, ssh_port, ssh_user, auth_type, agent_service_auth_token, tags, remark from server_info order by id",
                 new ServerInfoRowMapper());
     }
 
     public ServerInfo findById(Long id) {
         List<ServerInfo> servers = jdbcTemplate.query(
-                "select id, name, host, ssh_port, ssh_user, auth_type, tags, remark from server_info where id = ?",
+                "select id, name, host, ssh_port, ssh_user, auth_type, agent_service_auth_token, tags, remark from server_info where id = ?",
                 new ServerInfoRowMapper(),
                 id);
         return servers.isEmpty() ? null : servers.get(0);
@@ -77,6 +78,7 @@ public class ServerRepository {
             serverInfo.setSshPort(rs.getInt("ssh_port"));
             serverInfo.setSshUser(rs.getString("ssh_user"));
             serverInfo.setAuthType(rs.getString("auth_type"));
+            serverInfo.setAgentServiceAuthToken(rs.getString("agent_service_auth_token"));
             serverInfo.setTags(readTags(rs.getString("tags")));
             serverInfo.setRemark(rs.getString("remark"));
             return serverInfo;

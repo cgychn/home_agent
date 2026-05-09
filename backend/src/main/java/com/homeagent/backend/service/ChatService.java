@@ -30,6 +30,7 @@ import java.io.Writer;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -1217,6 +1218,7 @@ public class ChatService {
             }
 
             try {
+                logger.info("subtask messages: " + JSONObject.toJSONString(messages));
                 Object parsed = JSON.parse(output);
                 return JSON.toJSONString(parsed);
             } catch (RuntimeException ex) {
@@ -1273,7 +1275,7 @@ public class ChatService {
         variables.put("SUBTASK_INPUT_JSON", JSON.toJSONString(subtaskCall.toPayload()));
         List<Map<String, String>> messages = new ArrayList<Map<String, String>>();
         messages.add(message("system", systemPromptTemplateService.renderSubtaskSystemPrompt(variables)));
-        messages.add(message("user", "请执行主流程交给你的 Subtask。必须只输出一个合法 JSON 对象。"));
+        messages.add(message("user", "请执行主流程交给你的 Subtask。现在的时间是：北京时间 " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date())));
         return messages;
     }
 

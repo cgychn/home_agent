@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS mcp_server_config (
   code VARCHAR(100) NOT NULL,
   transport_type VARCHAR(30) NOT NULL,
   endpoint_url VARCHAR(1000) NULL,
+  auth_token VARCHAR(1000) NULL,
   command VARCHAR(1000) NULL,
   args JSON NULL,
   env JSON NULL,

@@ -30,11 +30,13 @@ public class ServerService {
         serverInfo.setSshPort(request.getSshPort());
         serverInfo.setSshUser(request.getSshUser());
         serverInfo.setAuthType(request.getAuthType());
+        serverInfo.setAgentServiceAuthToken(trimToNull(request.getAgentServiceAuthToken()));
         serverInfo.setTags(request.getTags());
         serverInfo.setRemark(request.getRemark());
         Long serverId = serverRepository.insert(serverInfo);
         ServerInfo created = getRequired(serverId);
-        McpServerConfig agentService = mcpService.syncAgentServiceForServer(created.getId(), created.getName(), created.getHost());
+        McpServerConfig agentService = mcpService.syncAgentServiceForServer(
+                created.getId(), created.getName(), created.getHost(), created.getAgentServiceAuthToken());
         applyAgentService(created, agentService);
         return created;
     }
@@ -76,7 +78,8 @@ public class ServerService {
     @Transactional
     public ServerInfo syncAgentService(Long serverId) {
         ServerInfo serverInfo = getRequired(serverId);
-        McpServerConfig agentService = mcpService.syncAgentServiceForServer(serverInfo.getId(), serverInfo.getName(), serverInfo.getHost());
+        McpServerConfig agentService = mcpService.syncAgentServiceForServer(
+                serverInfo.getId(), serverInfo.getName(), serverInfo.getHost(), serverInfo.getAgentServiceAuthToken());
         applyAgentService(serverInfo, agentService);
         return serverInfo;
     }
@@ -95,5 +98,9 @@ public class ServerService {
 
     private String agentServiceCode(Long serverId) {
         return "server_" + serverId + "_agent_service";
+    }
+
+    private String trimToNull(String value) {
+        return value == null || value.trim().isEmpty() ? null : value.trim();
     }
 }

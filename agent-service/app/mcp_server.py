@@ -1,14 +1,38 @@
 from pathlib import Path
+import os
 import sys
 from typing import Any
 
 from fastmcp import FastMCP
+from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.mcp_tools import create_default_registry
 
-mcp = FastMCP("home-agent-tools")
+
+AUTH_TOKEN_ENV = "MCP_BEARER_TOKEN"
+AUTH_CLIENT_ID_ENV = "MCP_AUTH_CLIENT_ID"
+AUTH_SCOPE = "shell:execute"
+
+
+def create_auth() -> StaticTokenVerifier:
+    token = os.getenv(AUTH_TOKEN_ENV)
+    if not token:
+        raise RuntimeError(f"Missing required environment variable: {AUTH_TOKEN_ENV}")
+
+    return StaticTokenVerifier(
+        tokens={
+            token: {
+                "client_id": os.getenv(AUTH_CLIENT_ID_ENV, "home-agent-client"),
+                "scopes": [AUTH_SCOPE],
+            },
+        },
+        required_scopes=[AUTH_SCOPE],
+    )
+
+
+mcp = FastMCP("home-agent-tools", auth=create_auth())
 registry = create_default_registry()
 
 

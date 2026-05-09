@@ -22,6 +22,7 @@ public class CreateServerRequest {
     @NotBlank
     private String authType;
 
+    private String agentServiceAuthToken;
     private List<String> tags = new ArrayList<String>();
     private String remark;
 
@@ -63,6 +64,14 @@ public class CreateServerRequest {
 
     public void setAuthType(String authType) {
         this.authType = authType;
+    }
+
+    public String getAgentServiceAuthToken() {
+        return agentServiceAuthToken;
+    }
+
+    public void setAgentServiceAuthToken(String agentServiceAuthToken) {
+        this.agentServiceAuthToken = agentServiceAuthToken;
     }
 
     public List<String> getTags() {
